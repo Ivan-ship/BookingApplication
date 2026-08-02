@@ -15,8 +15,10 @@ async def register(user_data: UserCreate):
             is_admin = False
         )
         session.add(user)
+        print("Перед комитом")
 
         await session.commit()
+        print("После комита")
         return{
             "status": "OK"
         }
