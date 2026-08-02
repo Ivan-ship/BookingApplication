@@ -1,7 +1,5 @@
 from pydantic import BaseModel
 from typing import Optional
 
-class UserCreate(BaseModel):
-    telegram_id: int
-    first_name: str
-    username: Optional[str] = None
+class TelegramAuth(BaseModel):
+    init_data: str
