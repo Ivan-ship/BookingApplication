@@ -42,6 +42,7 @@ async def register(user_data: TelegramAuth):
         },
         expires_delta=timedelta(days=7)
         )
+        print(f"Token: {token}")
 
         return{
             "status": "OK",

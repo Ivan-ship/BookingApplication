@@ -21,3 +21,6 @@ def create_access_token(data: dict, expires_delta: timedelta):
         payload, SECRET_KEY, algorithm=ALGORIGHTM
     )
     return token
+
+res = create_access_token({"user": "us"}, timedelta(days=7))
+print(res)

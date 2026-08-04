@@ -9,3 +9,8 @@ class CreateAppointment(BaseModel):
     service_id: int
     app_date: date
     app_time: time
+
+class AppointmentResponse(BaseModel):
+    service_id: int
+    app_date: date
+    app_time: time
