@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from auth.register import router as user_router
+from services.create_appointments import router as app_router
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -15,6 +16,7 @@ app.add_middleware(
 )
 
 app.include_router(user_router)
+app.include_router(app_router)
 
 @app.get("/")
 def read_root():

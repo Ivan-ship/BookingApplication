@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import BigInteger, String, Boolean, Date, Integer, ForeignKey, Time
 from sqlalchemy.orm import DeclarativeBase
-from datetime import date, time
+from datetime import date, time, datetime
 
 class Base(DeclarativeBase):
     pass
@@ -17,16 +17,45 @@ class Users(Base):
     created_at: Mapped[date]=mapped_column(Date, default=date.today)
 
     services: Mapped[list['Service']] = relationship(back_populates="user")
+    sheldules: Mapped[list['Sheldules']] = relationship(back_populates="user")
+    appointments: Mapped[list['Appointments']] = relationship(back_populates="user")
+    
 
 class Service(Base):
     __tablename__ = "service"
 
     service_id: Mapped[int]=mapped_column(primary_key=True)
     name: Mapped[str]=mapped_column(String(30))
-    description: Mapped[str]=mapped_column(String(100))
     price: Mapped[int]=mapped_column(Integer)
     duration: Mapped[time]=mapped_column(Time)
     is_active: Mapped[bool]=mapped_column(Boolean, default=False)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.user_id"), None)
+
+    user: Mapped['Users'] = relationship(back_populates="services")
+    appointments: Mapped[list['Appointments']] = relationship(back_populates="service")
+
+class Appointments(Base):
+    __tablename__ = "appointments"
+
+    app_id: Mapped[int]=mapped_column(primary_key=True)
+    app_date: Mapped[date]=mapped_column(Date)
+    app_time: Mapped[time]=mapped_column(Time)
+    status: Mapped[bool]=mapped_column(Boolean, default=True)
+    created_at: Mapped[date]=mapped_column(Date, default=datetime.utcnow)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.user_id"))
+    service_id: Mapped[int]=mapped_column(ForeignKey("service.service_id"))
+
+    user: Mapped['Users'] = relationship(back_populates="appointments")
+    service: Mapped['Service'] = relationship(back_populates="appointments")
+
+
+class Sheldules(Base):
+    __tablename__ = "sheldules"
+
+    sheld_id: Mapped[int]=mapped_column(primary_key=True)
+    weekday: Mapped[date]=mapped_column(Date)
+    end_time: Mapped[time]=mapped_column(Time)
+    slot_time: Mapped[time]=mapped_column(Time)
     user_id: Mapped[int]=mapped_column(ForeignKey("users.user_id"))
 
-    users: Mapped['Users'] = relationship(back_populates="services")
+    user: Mapped['Users'] = relationship(back_populates="sheldules")    
