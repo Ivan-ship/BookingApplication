@@ -39,6 +39,7 @@ async def register(user_data: TelegramAuth):
         await session.commit()
         token = create_access_token({
             "telegram_id": user.telegram_id,
+            "is_admin": user.is_admin,
         },
         expires_delta=timedelta(days=7)
         )

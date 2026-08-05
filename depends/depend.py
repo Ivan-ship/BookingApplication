@@ -12,6 +12,7 @@ async def get_current_user(
     token = credential.credentials
     payload = validate_token(token)
 
+
     telegram_id = payload["telegram_id"]
 
     async with async_session() as session:

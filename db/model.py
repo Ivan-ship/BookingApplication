@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import date, time
 
 class TelegramAuth(BaseModel):
@@ -16,10 +16,13 @@ class AppointmentResponse(BaseModel):
     app_time: time
 
 class ServiceResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    service_id: int
     name: str
-    price: str
+    price: int
     duration: time
-    is_active:bool
+    is_active: bool
+
 
 class AdminCodeRequest(BaseModel):
     username: str

@@ -43,6 +43,6 @@ async def login(data: AdminCodeRequest):
 
     del admin_codes[user.telegram_id]
 
-    token = create_access_token({"id": user.user_id, "is_admin": True}, timedelta(days=30))
+    token = create_access_token({"telegram_id": user.telegram_id, "is_admin": True}, timedelta(days=30))
     return {"access_token": token}
 
