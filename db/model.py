@@ -14,3 +14,13 @@ class AppointmentResponse(BaseModel):
     service_id: int
     app_date: date
     app_time: time
+
+class ServiceResponse(BaseModel):
+    name: str
+    price: str
+    duration: time
+    is_active:bool
+
+class AdminCodeRequest(BaseModel):
+    username: str
+    code: str | None = None
