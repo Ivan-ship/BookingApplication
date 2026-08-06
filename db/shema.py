@@ -24,11 +24,11 @@ class Users(Base):
 class Service(Base):
     __tablename__ = "service"
 
-    service_id: Mapped[int]=mapped_column(primary_key=True)
+    service_id: Mapped[int]=mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str]=mapped_column(String(30))
     price: Mapped[int]=mapped_column(Integer)
-    duration: Mapped[time]=mapped_column(Time)
-    is_active: Mapped[bool]=mapped_column(Boolean, default=False)
+    duration: Mapped[int]=mapped_column(Integer, nullable=False)
+    is_active: Mapped[bool]=mapped_column(Boolean, default=True)
     user_id: Mapped[int]=mapped_column(ForeignKey("users.user_id"), None)
 
     user: Mapped['Users'] = relationship(back_populates="services")

@@ -36,3 +36,8 @@ class AppointmentsRequest(BaseModel):
     app_date: date
     app_time: time
     status: bool
+
+class ServiceCreate(BaseModel):
+    name: str
+    price: int
+    duration: int

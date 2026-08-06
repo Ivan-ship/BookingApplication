@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 from db.database import async_session
-from db.model import TelegramAuth
-from db.shema import Users
+from db.model import TelegramAuth, ServiceResponse
+from depends.depend import Depends, get_current_user
+from db.shema import Users, Service
 from sqlalchemy import select
 from auth.access_token import create_access_token
 from auth.verify_telegram import check_webapp_signature
@@ -49,3 +50,9 @@ async def register(user_data: TelegramAuth):
             "access_token": token,
             "token_type": "bearer"
         }
+
+@router.get("/services", response_model=list[ServiceResponse])
+async def admin_services(users: Users = Depends(get_current_user)):
+    async with async_session() as session:
+        res = await session.execute(select(Service))
+        return res.scalars().all()
