@@ -27,3 +27,12 @@ class ServiceResponse(BaseModel):
 class AdminCodeRequest(BaseModel):
     username: str
     code: str | None = None
+
+class AppointmentsRequest(BaseModel):
+    id: int
+    client_name: str
+    service_name: str
+    price: int
+    app_date: date
+    app_time: time
+    status: bool
