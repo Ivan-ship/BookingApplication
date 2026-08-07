@@ -16,7 +16,8 @@ async def create_appointment(
             user_id = user.user_id,
             service_id = data.service_id,
             app_date = data.app_date,
-            app_time = data.app_time
+            app_time = data.app_time,
+            status ="active"
         )
         session.add(appointment)
         await session.commit()

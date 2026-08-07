@@ -4,6 +4,7 @@ from db.model import ServiceResponse, AppointmentsRequest, ServiceCreate
 from depends.depend import Depends, get_current_user
 from sqlalchemy import select, label, join, delete, exists
 from db.database import async_session
+from datetime import datetime, time, date
 
 
 router = APIRouter()
@@ -29,13 +30,34 @@ async def admin_appointments(user: Users =  Depends(get_current_user)):
                 Service.price,
                 Appointments.app_date,
                 Appointments.app_time,
-                Appointments.status
+                Appointments.status,
+                Appointments.created_at
             )
             .join(Appointments, Appointments.user_id == Users.user_id)
             .join(Service, Service.service_id == Appointments.service_id)
         )
         res = await session.execute(stmp)
         return res.mappings().all()
+
+#Получаем занятые даты
+@router.get("/admin/slot")
+async def get_busy_slot(
+    app_date: date,
+    app_time: time, 
+    user: Users = Depends(get_current_user)):
+    async with async_session() as sessiion:
+        res = await sessiion.execute(
+            select(Appointments.app_time)
+            .where(
+                Appointments.app_date == app_date
+                )
+        )
+
+    busy_slot = res.scalar_one_or_none()
+
+    return{"busy_time": busy_slot}
+
+
 
 @router.delete("/admin/services/{service_id}")
 async def del_service(service_id: int):
@@ -73,4 +95,73 @@ async def add_service(data: ServiceCreate, user: Users = Depends(get_current_use
             "price": new_service.price,
             "duration_minutes": new_service.duration
         }
+    }
+
+@router.put("/admin/services/{service_id}")
+async def add_service(
+    service_id: int, 
+    data: ServiceCreate, 
+    user: Users = Depends(get_current_user)
+    ):
+    async with async_session() as session:
+
+        service = await session.get(Service, service_id)
+
+        if service is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Server not found!"
+                )
+
+        service.name = data.name
+        service.price = data.price
+        service.duration = data.duration
+
+        await session.commit()
+        await session.refresh(service)
+
+    return {
+        "status": "success",
+        "service": {
+            "service_id": service.service_id,
+            "name": service.name,
+            "price": service.price,
+            "duration_minutes": service.duration
+        }
+    }
+
+@router.delete("/admin/appointments/{app_id}/cancel")
+async def admin_appointments(
+    app_id: int
+    ):
+    async with async_session() as session:
+        appointment = await session.get(Appointments, app_id)
+
+        await session.delete(appointment)
+        await session.commit()
+        
+    return{
+        "status": "canceled"
+    }
+    
+@router.put("/admin/appointments/{app_id}/complete")
+async def add_service(
+    app_id: int, 
+    user: Users = Depends(get_current_user)
+    ):
+    async with async_session() as session:
+        appointment = await session.get(Appointments, app_id)
+
+        if appointment is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Server not found!"
+                )
+
+        appointment.status = "completed"
+        appointment.completed_at = datetime.utcnow()
+        await session.commit()
+
+    return{
+        "status": "completed"
     }

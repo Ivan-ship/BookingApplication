@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import BigInteger, String, Boolean, Date, Integer, ForeignKey, Time
+from sqlalchemy import BigInteger, String, Boolean, Date, Integer, ForeignKey, Time, DateTime
 from sqlalchemy.orm import DeclarativeBase
 from datetime import date, time, datetime
 
@@ -40,11 +40,11 @@ class Appointments(Base):
     app_id: Mapped[int]=mapped_column(primary_key=True)
     app_date: Mapped[date]=mapped_column(Date)
     app_time: Mapped[time]=mapped_column(Time)
-    status: Mapped[bool]=mapped_column(Boolean, default=True)
+    status: Mapped[str]=mapped_column(String(50), default="active", nullable=False)
     created_at: Mapped[date]=mapped_column(Date, default=datetime.utcnow)
     user_id: Mapped[int]=mapped_column(ForeignKey("users.user_id"))
     service_id: Mapped[int]=mapped_column(ForeignKey("service.service_id"))
-
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True),nullable=True)
     user: Mapped['Users'] = relationship(back_populates="appointments")
     service: Mapped['Service'] = relationship(back_populates="appointments")
 
