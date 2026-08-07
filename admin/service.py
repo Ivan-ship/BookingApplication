@@ -18,7 +18,10 @@ async def admin_services(users: Users = Depends(get_current_user)):
 
 
 @router.get("/admin/appointments", response_model=list[AppointmentsRequest])
-async def admin_appointments(user: Users =  Depends(get_current_user)):
+async def admin_appointments(
+    date_filter: date | None = None,
+    user: Users =  Depends(get_current_user
+                           )):
     async with async_session() as session:
         if user is None:
             raise HTTPException(status_code=403, detail="User not fond")
@@ -36,26 +39,34 @@ async def admin_appointments(user: Users =  Depends(get_current_user)):
             .join(Appointments, Appointments.user_id == Users.user_id)
             .join(Service, Service.service_id == Appointments.service_id)
         )
+        if date_filter:
+            stmp = stmp.where(
+                Appointments.app_date == date_filter
+            )
         res = await session.execute(stmp)
         return res.mappings().all()
 
 #Получаем занятые даты
-@router.get("/admin/slot")
+@router.get("/slot")
 async def get_busy_slot(
     app_date: date,
-    app_time: time, 
     user: Users = Depends(get_current_user)):
     async with async_session() as sessiion:
         res = await sessiion.execute(
             select(Appointments.app_time)
             .where(
-                Appointments.app_date == app_date
+                Appointments.app_date == app_date,
+                Appointments.status == "active"
                 )
         )
 
-    busy_slot = res.scalar_one_or_none()
+    busy_slot = res.scalars().all()
 
-    return{"busy_time": busy_slot}
+    return{
+        "busyTimes":[
+            t.strftime("%H:%M") for t in busy_slot
+        ]
+    }
 
 
 

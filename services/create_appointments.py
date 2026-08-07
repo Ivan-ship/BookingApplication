@@ -1,8 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from db.model import CreateAppointment
 from db.shema import Users, Appointments
 from depends.depend import Depends, get_current_user
 from db.database import async_session
+from sqlalchemy import select
 
 router = APIRouter()
 
@@ -12,6 +13,19 @@ async def create_appointment(
     user: Users = Depends(get_current_user)
 ):
     async with async_session() as session:
+        res = await session.execute(
+            select(Appointments)
+            .where(
+                Appointments.app_date == data.app_date,
+                Appointments.app_time == data.app_time
+                )
+        )
+
+        busy_slot = res.scalar_one_or_none()
+
+        if busy_slot:
+            raise HTTPException(status_code=409, detail="Это время уже занято!")
+
         appointment = Appointments(
             user_id = user.user_id,
             service_id = data.service_id,
@@ -25,6 +39,6 @@ async def create_appointment(
     
     return{
         "status": "success",
-        "appointment": "appointment_id"
+        "appointment": appointment.app_id
     }
     
