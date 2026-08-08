@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from db.model import CreateAppointment
-from db.shema import Users, Appointments
+from db.shema import Users, Appointments, Service
 from depends.depend import Depends, get_current_user
+from services.send_user_notification import send_to_user
 from db.database import async_session
 from sqlalchemy import select
 
@@ -36,6 +37,12 @@ async def create_appointment(
         session.add(appointment)
         await session.commit()
         await session.refresh(appointment)
+        await send_to_user(
+            user.telegram_id,
+            Service.name,
+            appointment.app_date,
+            appointment.app_time
+        )
     
     return{
         "status": "success",

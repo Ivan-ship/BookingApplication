@@ -30,9 +30,6 @@ async def send_notificztion_by_24(
     async with httpx.AsyncClient() as client:
         response = await client.post(url, json = data)
 
-        print("Telegram status:", response.status_code, flush=True)
-        print("Telegram response:", response.text, flush=True)
-
     if not response.json().get("ok"):
         raise Exception("Не удалось отправить уведомление!")
     return True
