@@ -5,8 +5,30 @@ from services.my_appointment import router as my_app_router
 from admin.service import router as admin_service_router
 from admin.tg_register import router as admin_register_router
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from tasks.task_24 import check_24_notofication
 
-app = FastAPI()
+shelduler = AsyncIOScheduler()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    shelduler.add_job(
+        check_24_notofication,
+        "interval",
+        hours=24,
+        id="appointment_notifications",
+        replace_existing=True
+    )
+    shelduler.start()
+    print("Shelduler start")
+
+    yield
+
+    shelduler.shutdown()
+    print("Shelduler stopped")
+
+app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
