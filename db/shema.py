@@ -17,7 +17,6 @@ class Users(Base):
     created_at: Mapped[date]=mapped_column(Date, default=date.today)
 
     services: Mapped[list['Service']] = relationship(back_populates="user")
-    sheldules: Mapped[list['Sheldules']] = relationship(back_populates="user")
     appointments: Mapped[list['Appointments']] = relationship(back_populates="user")
     
 
@@ -47,15 +46,3 @@ class Appointments(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True),nullable=True)
     user: Mapped['Users'] = relationship(back_populates="appointments")
     service: Mapped['Service'] = relationship(back_populates="appointments")
-
-
-class Sheldules(Base):
-    __tablename__ = "sheldules"
-
-    sheld_id: Mapped[int]=mapped_column(primary_key=True)
-    weekday: Mapped[date]=mapped_column(Date)
-    end_time: Mapped[time]=mapped_column(Time)
-    slot_time: Mapped[time]=mapped_column(Time)
-    user_id: Mapped[int]=mapped_column(ForeignKey("users.user_id"))
-
-    user: Mapped['Users'] = relationship(back_populates="sheldules")    

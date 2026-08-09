@@ -9,7 +9,7 @@ load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 async def send_to_user(
         telegram_id: int,
-        service_name: str,
+        name: str,
         app_date: date,
         app_time: time
 ):
@@ -20,7 +20,7 @@ async def send_to_user(
     data = {
         "chat_id": telegram_id,
         "text":(
-            f"Услуга: {service_name}\n\n"
+            f"Услуга: {name}\n\n"
             f"Дата: {app_date}\n"
             f"Время: {app_time}"
         )

@@ -27,6 +27,10 @@ async def create_appointment(
         if busy_slot:
             raise HTTPException(status_code=409, detail="Это время уже занято!")
 
+        service_res = await session.execute(
+            select(Service).where(Service.service_id == data.service_id)
+        )
+        service = service_res.scalar_one_or_none()
         appointment = Appointments(
             user_id = user.user_id,
             service_id = data.service_id,
@@ -39,7 +43,7 @@ async def create_appointment(
         await session.refresh(appointment)
         await send_to_user(
             user.telegram_id,
-            Service.name,
+            service.name,
             appointment.app_date,
             appointment.app_time
         )
